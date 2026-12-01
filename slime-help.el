@@ -712,11 +712,10 @@ ARGS contains additional arguments, like 'extra-buttons."
       (pop-to-buffer buffer-name)
       (cl-return-from slime-help-variable))
 
-    (let* ((symbol-info (slime-eval `(swank-help:read-emacs-symbol-info (cl:read-from-string ,(slime-qualify-cl-symbol-name symbol-name)) :variable)))
+    (let* ((symbol-info (or (slime-eval `(swank-help:read-emacs-symbol-info (cl:read-from-string ,(slime-qualify-cl-symbol-name symbol-name)) :variable))
+                            (error "Could not read variable info")))
            (package-name (cdr (assoc :package symbol-info)))
            (buffer (get-buffer-create buffer-name)))
-      (when (null symbol-info)
-        (error "Could not read variable info"))
       (with-current-buffer buffer
         (insert (slime-help--heading-1 (cdr (assoc :name symbol-info))))
         (newline 2)
@@ -807,12 +806,11 @@ ARGS contains additional arguments, like 'extra-buttons."
       (pop-to-buffer buffer-name)
       (cl-return-from slime-help-class))
 
-    (let* ((symbol-info (slime-eval `(swank-help:read-emacs-symbol-info (cl:read-from-string ,(slime-qualify-cl-symbol-name symbol-name)) :class)))
+    (let* ((symbol-info (or (slime-eval `(swank-help:read-emacs-symbol-info (cl:read-from-string ,(slime-qualify-cl-symbol-name symbol-name)) :class))
+                            (error "Could not read class info")))
            (package-name (cdr (assoc :package symbol-info)))
            (buffer (get-buffer-create buffer-name))
            imenu-index)
-      (when (null symbol-info)
-        (error "Could not read class info"))
       (with-current-buffer buffer
         (insert (slime-help--heading-1 (cdr (assoc :name symbol-info))))
         (newline 2)
